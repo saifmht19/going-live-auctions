@@ -74,3 +74,15 @@ Without `MONGODB_URI`, the container uses SQLite at `/app/data/auction.db`. Run 
 The bid acceptance time is the server time when its transaction validates, not the time a user clicks or a packet starts travelling. Equal bids arriving together are ordered by transaction acquisition; there is no promise about network packet order. A closed auction without bids displays its starting price alongside an explicit unsold result; no sale is implied.
 
 This prototype uses one Node process. Do not horizontally replicate it: SSE clients are held in process memory. For larger deployment, use a shared event bus and more selective event payloads. MongoDB stores each auction and its bid history in one document so leader changes are atomic; this also means one auction cannot exceed MongoDB's document-size limit. Snapshots include complete public history and will grow with usage. The countdown uses a server-calibrated monotonic browser clock, so display timing can differ slightly with latency; acceptance remains server-authoritative. Idempotency is provided per bidder request ID, but the UI does not automatically retry bids after ambiguous network failures: inspect history before bidding again. Rate limits are per direct peer IP; reverse proxy installations should add edge rate limiting. Email ownership is not verified. In-memory rate limits reset on restart. There is no password recovery or moderation interface. These are documented limits, not implemented production capabilities.
+## Troubleshooting Guide
+
+| Problem | Solution |
+|---------|----------|
+| Website takes time to load | Render may be waking up from sleep mode. |
+| Application fails to start | Ensure Node.js 24 or newer is installed and run `npm install`. |
+| Unable to place a bid | Check the minimum bid amount and auction status. |
+| Live updates are not working | Check your internet connection and refresh the page. |
+| MongoDB connection fails | Verify the MongoDB connection string and network access settings. |
+| Cannot bid on your own listing | Sellers are not allowed to bid on their own auctions. |
+| Port 3100 is already in use | Stop the existing process or configure a different port. |
+
